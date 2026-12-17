@@ -367,9 +367,14 @@ $('open').onclick=()=>{big(true)};$('q').oninput=()=>{if(tab!=='find'){shown=200
 addEventListener('keydown',e=>{if(/INPUT|BUTTON/.test(e.target.tagName)||dlg.open)return;if(e.key===' '){e.preventDefault();toggle()}if(e.key==='Escape')big(false)});
 addEventListener('pagehide',remember);
 
+// Schnellstart über die Adresse: #radio, #radio-techno, #frei, #frei-chill
+async function jump(){const m=/^#(radio|frei)(?:-([a-z0-9-]+))?$/.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname);
+ big(false);tab='find';listId=null;src=m[1]==='radio'?'ra':'au';const q=!m[2]?'':src==='ra'?RAD.find(x=>x.toLowerCase()===m[2])||m[2]:m[2].replace(/-/g,' ');$('q').value=src==='ra'?'':q;$('main').scrollTop=0;
+ await search(q);const ids=(hits[src]||[]).map(s=>s.id);if(ids.length&&tab==='find'){start(ids,ids[0]);big(true)}return true}
+addEventListener('hashchange',jump);
 let ready=false;
 (async()=>{render();db=await openDb();try{[songs,lists]=await Promise.all([all('songs'),all('lists')])}catch{db=null}ready=true;
  if(songs.length){tab='all';if(songs.some(s=>s.kind==='yt'))ytInit().catch(()=>{})}
- render();const L=ls.get('last',null);for(const s of L?.hold||[])if(s&&!song(s.id))seen.set(s.id,s);if(L&&L.queue?.length&&song(L.queue[L.pos])){const id=L.queue[L.pos];queue=L.queue.filter(song);base=(L.base||L.queue).filter(song);pos=queue.indexOf(id);load(false,L.at)}if(tab==='find')enter();
+ render();const L=ls.get('last',null);for(const s of L?.hold||[])if(s&&!song(s.id))seen.set(s.id,s);if(L&&L.queue?.length&&song(L.queue[L.pos])){const id=L.queue[L.pos];queue=L.queue.filter(song);base=(L.base||L.queue).filter(song);pos=queue.indexOf(id);load(false,L.at)}if(!await jump()&&tab==='find')enter();
  if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }</script></body></html>
